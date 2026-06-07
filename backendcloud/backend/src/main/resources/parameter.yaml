@@ -1,0 +1,22 @@
+GameConfig:
+  rows: 13
+  cols: 25
+  eps: 1e-1
+  inner_walls_count : 40
+  inner_water_count : 20
+  game_over_time_simple : 300
+  game_over_time_normal: 480
+  game_over_time_hard: 720
+  prop_cooling_time: 35
+  init_HP : 3
+  init_speed: 5
+  enemy_protect_time: 5
+  boom_render_time: 1
+  enemy_damage_normal: 1
+  enemy_damage_hard: 2
+  enemy_speed_hard: 1
+  game_simple_time: 300
+  game_normal_time: 480
+  game_hard_time: 720
+  
+  
