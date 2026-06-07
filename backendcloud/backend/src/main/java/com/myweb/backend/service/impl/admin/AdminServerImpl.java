@@ -21,13 +21,26 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class AdminServerImpl implements AdminService {
+
+    private static final Set<String> ALLOWED_PROTOCOLS = new HashSet<>(Arrays.asList("https", "http"));
+
+    private static final Set<String> ALLOWED_HOSTS = new HashSet<>(Arrays.asList(
+        "workimages-ly.oss-cn-nanjing.aliyuncs.com",
+        "oss-cn-nanjing.aliyuncs.com"
+    ));
+
     @Autowired
     private UserMapper userMapper;
     @Autowired
@@ -163,6 +176,23 @@ public class AdminServerImpl implements AdminService {
         return map;
     }
 
+    private boolean validateImageUrl(String urlString) {
+        if (urlString == null || urlString.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            URL url = URI.create(urlString).toURL();
+            String protocol = url.getProtocol().toLowerCase();
+            if (!ALLOWED_PROTOCOLS.contains(protocol)) {
+                return false;
+            }
+            String host = url.getHost().toLowerCase();
+            return ALLOWED_HOSTS.contains(host);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     @Override
     public Map<String, String> createSkin(SkinForm sKinForm) {
         map = new HashMap<>();
@@ -177,6 +207,11 @@ public class AdminServerImpl implements AdminService {
                 "".equals(sKinForm.getRole())
         ) {
             map.put("success_message", "参数有误!!!");
+            return map;
+        }
+
+        if (!validateImageUrl(sKinForm.getSkinImg())) {
+            map.put("success_message", "图片URL不合法，仅允许阿里云OSS域名");
             return map;
         }
         
@@ -206,6 +241,11 @@ public class AdminServerImpl implements AdminService {
             map.put("success_message", "参数有误!!!");
             return map;
         }
+
+        if (!validateImageUrl(skillForm.getSkillImg())) {
+            map.put("success_message", "图片URL不合法，仅允许阿里云OSS域名");
+            return map;
+        }
         
         Skill skill = new Skill(null, skillForm.getSkillName(),skillForm.getSkillImg(), 
                 skillForm.getDamage(), skillForm.getCoolingTime(), skillForm.getExtraSpeed(), 
@@ -233,10 +273,18 @@ public class AdminServerImpl implements AdminService {
             map.put("success_message", "参数有误!!!");
             return map;
         }
+
+        if (skin.getSkinImg() != null && !skin.getSkinImg().isEmpty()) {
+            if (!validateImageUrl(skin.getSkinImg())) {
+                map.put("success_message", "图片URL不合法，仅允许阿里云OSS域名");
+                return map;
+            }
+        }
+
         Skin skin1 = skinMapper.selectById(skin.getId());
         skin1.setSkinName(skin.getSkinName());
         if(skin.getSkinImg() != null && !skin.getSkinImg().equals("")) {
-            skin.setSkinName(skin.getSkinImg());
+            skin1.setSkinImg(skin.getSkinImg());
         }
         skin1.setCooling(skin.getCooling());
         skin1.setExtraHp(skin.getExtraHp());
@@ -269,10 +317,19 @@ public class AdminServerImpl implements AdminService {
             map.put("success_message", "参数有误!!!");
             return map;
         }
+
+        if (skill.getSkillImg() != null && !skill.getSkillImg().isEmpty()) {
+            if (!validateImageUrl(skill.getSkillImg())) {
+                map.put("success_message", "图片URL不合法，仅允许阿里云OSS域名");
+                return map;
+            }
+        }
+
         Skill skill1 = skillMapper.selectById(skill.getId());
-        skill1.setSkillImg(skill.getSkillImg());
-        if (skill1.getSkillImg() != null && !"".equals(skill1.getSkillImg()))
-            skill1.setDamage(skill.getDamage());
+        if (skill.getSkillImg() != null && !"".equals(skill.getSkillImg())) {
+            skill1.setSkillImg(skill.getSkillImg());
+        }
+        skill1.setDamage(skill.getDamage());
         skill1.setCoolingTime(skill.getCoolingTime());
         skill1.setExtraSpeed(skill.getExtraSpeed());
         skill1.setPrice(skill.getPrice());
