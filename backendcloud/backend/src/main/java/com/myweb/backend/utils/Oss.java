@@ -16,8 +16,8 @@ import java.util.Set;
 public class Oss {
 
     private static final String endpoint = "oss-cn-nanjing.aliyuncs.com";
-    private static final String accessKeyId = System.getenv().getOrDefault("OSS_ACCESS_KEY_ID", "ACCESS_KEY_ID_PLACEHOLDER");
-    private static final String accessKeySecret = System.getenv().getOrDefault("OSS_ACCESS_KEY_SECRET", "ACCESS_KEY_SECRET_PLACEHOLDER");
+    private static final String accessKeyId = System.getenv("OSS_ACCESS_KEY_ID");
+    private static final String accessKeySecret = System.getenv("OSS_ACCESS_KEY_SECRET");
     private static final String bucketName = "workimages-ly";
 
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -43,6 +43,9 @@ public class Oss {
 
         String suffix = getSafeSuffix(fileupload);
 
+        if (accessKeyId == null || accessKeySecret == null) {
+            throw new IllegalStateException("OSS_ACCESS_KEY_ID 和 OSS_ACCESS_KEY_SECRET 环境变量必须设置");
+        }
         OSSClient ossClient = new OSSClient(endpoint, accessKeyId, accessKeySecret);
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddhhmmssSSS");
